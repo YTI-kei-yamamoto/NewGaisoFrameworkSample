@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -31,10 +31,10 @@ namespace Ymd.Common.Postal
 
         public PostalAddress CurrentSelectedAddress => _selectedAddress;
         public bool IsPrefectureChecked => _chkAddPrefecture.Checked;
-        
+
         private string _outputText = string.Empty;
         public string OutputAddressText => _outputText;
-        
+
         public event EventHandler AddressConfirmed;
         public event EventHandler OutputTextChanged;
 
@@ -72,10 +72,10 @@ namespace Ymd.Common.Postal
 
             _lnkCounty = CreateBreadcrumbLink(46, 24);
             _lnkCounty.Click += (s, e) => { if (!string.IsNullOrEmpty(_selectedPrefecture)) LoadCityLevel(_selectedPrefecture); };
-            
+
             _lnkMunicipality = CreateBreadcrumbLink(86, 42);
             _lnkMunicipality.Click += (s, e) => { if (!string.IsNullOrEmpty(_selectedPrefecture)) LoadCityLevel(_selectedPrefecture); };
-            
+
             _pnlSelectedTownBar = new Panel
             {
                 Location = new Point(126, 44),
@@ -107,14 +107,14 @@ namespace Ymd.Common.Postal
                 ItemHeight = 20,
                 IntegralHeight = false
             };
-            
-            _lstAddress.DrawItem += LstAddress_DrawItem; 
-            _lstAddress.SelectedIndexChanged += LstAddress_SelectedIndexChanged; 
-            _lstAddress.Click += LstAddress_Click; 
+
+            _lstAddress.DrawItem += LstAddress_DrawItem;
+            _lstAddress.SelectedIndexChanged += LstAddress_SelectedIndexChanged;
+            _lstAddress.Click += LstAddress_Click;
             _lstAddress.DoubleClick += LstAddress_DoubleClick;
-            
-            mainBorderPanel.Controls.Add(_lstAddress); 
-            mainBorderPanel.Controls.Add(separator); 
+
+            mainBorderPanel.Controls.Add(_lstAddress);
+            mainBorderPanel.Controls.Add(separator);
             mainBorderPanel.Controls.Add(_pnlBreadcrumb);
 
             _pnlKanaButtons = new FlowLayoutPanel
@@ -169,7 +169,7 @@ namespace Ymd.Common.Postal
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
             _rdoCandidatesOnly.CheckedChanged += FilterRadio_CheckedChanged;
-            
+
             this.Controls.AddRange(new Control[] { _pnlKanaButtons, mainBorderPanel, _chkAddPrefecture, _rdoShowAll, _rdoCandidatesOnly });
         }
 
@@ -259,15 +259,15 @@ namespace Ymd.Common.Postal
 
             using (Graphics g = _lstAddress.CreateGraphics())
             {
-            foreach (var item in _currentItems)
-            {
+                foreach (var item in _currentItems)
+                {
                     if (!assignGroupHeaders)
                     {
                         item.GroupHeaderChar = string.Empty;
                     }
-                else
-                {
-                    string h = KanaIndexHelper.GetHeaderHiragana(item.Kana, item.DisplayText);
+                    else
+                    {
+                        string h = KanaIndexHelper.GetHeaderHiragana(item.Kana, item.DisplayText);
                         if (!string.IsNullOrEmpty(h) && h != lastHeader)
                         {
                             item.GroupHeaderChar = h;
@@ -277,18 +277,18 @@ namespace Ymd.Common.Postal
                         {
                             item.GroupHeaderChar = string.Empty;
                         }
-                }
+                    }
 
                     int textWidth = (int)Math.Ceiling(g.MeasureString(item.DisplayText, this.Font).Width);
-                if (textWidth > maxTextWidth) maxTextWidth = textWidth;
-            }
+                    if (textWidth > maxTextWidth) maxTextWidth = textWidth;
+                }
             }
 
             // 段組みを維持するため、列幅は最小140px〜最大230pxの範囲で自動調整
             _lstAddress.ColumnWidth = Math.Max(140, Math.Min(230, maxTextWidth + 36));
 
-            _lstAddress.BeginUpdate(); 
-            _lstAddress.Items.Clear(); 
+            _lstAddress.BeginUpdate();
+            _lstAddress.Items.Clear();
             foreach (var item in _currentItems)
             {
                 _lstAddress.Items.Add(item);
@@ -305,10 +305,10 @@ namespace Ymd.Common.Postal
         private void LstAddress_DrawItem(object sender, DrawItemEventArgs e)
         {
             if (e.Index < 0 || e.Index >= _currentItems.Count) return;
-            
+
             var item = _currentItems[e.Index];
             bool isSelected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-            
+
             using (var whiteBrush = new SolidBrush(Color.White))
             {
                 e.Graphics.FillRectangle(whiteBrush, e.Bounds);
@@ -316,7 +316,7 @@ namespace Ymd.Common.Postal
 
             // 列右端に4pxの余白を残したテキスト描画矩形
             Rectangle textBounds = new Rectangle(e.Bounds.X + 24, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 28), e.Bounds.Height);
-            
+
             if (isSelected)
             {
                 using (var selBrush = new SolidBrush(Color.FromArgb(65, 195, 255)))
@@ -333,7 +333,7 @@ namespace Ymd.Common.Postal
                     e.Graphics.DrawString(item.GroupHeaderChar, boldFont, headerBrush, e.Bounds.X + 4, e.Bounds.Y + 2);
                 }
             }
-            
+
             // RectangleFを渡すことで、列幅を超える長い文字列が右隣の列と重ならないようクリッピング
             RectangleF drawRect = new RectangleF(textBounds.X + 2, textBounds.Y + 2, Math.Max(0, textBounds.Width - 2), textBounds.Height);
             using (var textBrush = new SolidBrush(Color.Black))
@@ -368,15 +368,15 @@ namespace Ymd.Common.Postal
         private void KanaButton_Click(object sender, EventArgs e)
         {
             if (sender is Button btn && btn.Tag is string rowKey)
-        { 
+            {
                 int targetIndex = _currentItems.FindIndex(x => x.KanaRowKey == rowKey);
                 if (targetIndex >= 0)
-            {
+                {
                     _lstAddress.SelectedIndex = targetIndex;
                     _lstAddress.TopIndex = targetIndex;
                 }
             }
-            }
+        }
 
         private void FilterRadio_CheckedChanged(object sender, EventArgs e)
         {
@@ -390,12 +390,12 @@ namespace Ymd.Common.Postal
             _pnlSelectedTownBar.Visible = true;
             _lnkSelectedTownZip.Text = $"{address.DisplayTown}  〒{address.FormattedPostalCode}";
             UpdateOutputText();
-    }
+        }
 
         private void UpdateOutputText()
-    {
-            if (_selectedAddress != null)
         {
+            if (_selectedAddress != null)
+            {
                 _outputText = _selectedAddress.GetOutputAddress(_chkAddPrefecture.Checked);
                 OutputTextChanged?.Invoke(this, EventArgs.Empty);
             }

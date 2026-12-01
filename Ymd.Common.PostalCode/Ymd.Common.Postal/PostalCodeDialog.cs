@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualBasic;
-using System;
+﻿using System;
 using System.IO;
 using System.Windows.Forms;
 
@@ -10,16 +9,17 @@ namespace Ymd.Common.Postal
         /// <summary>
         /// 郵便番号検索ダイアログを表示し、選択された住所文字列を返します。
         /// </summary>
-        /// <param name="mdbPath">PostData.mdbのフルパス</param>
+        /// <param name="dbPath">PostalData.db (SQLite) のフルパス</param>
         /// <param name="includePrefecture">デフォルトで都道府県を付加するか</param>
         /// <returns>選択された住所文字列（キャンセル時はnull）</returns>
-        public static string ShowDialog(string mdbPath, bool includePrefecture = true)
+        public static string ShowDialog(string dbPath, bool includePrefecture = true)
         {
-            if (!File.Exists(mdbPath))
+            if (!File.Exists(dbPath))
             {
-                throw new FileNotFoundException("郵便番号データベースが見つかりません。", mdbPath);
+                throw new FileNotFoundException("郵便番号データベースが見つかりません。", dbPath);
             }
-            using (var form = new PostalSearchForm(mdbPath))
+
+            using (var form = new PostalSearchForm(dbPath))
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
@@ -32,15 +32,15 @@ namespace Ymd.Common.Postal
         /// <summary>
         /// 郵便番号検索ダイアログを表示し、選択された住所オブジェクトを返します。
         /// </summary>
-        /// <param name="mdbPath">PostData.mdbのフルパス</param>
+        /// <param name="dbPath">PostalData.db (SQLite) のフルパス</param>
         /// <returns>選択された住所オブジェクト（キャンセル時はnull）</returns>
-        public static PostalAddress ShowAddressDialog(string mdbPath)
+        public static PostalAddress ShowAddressDialog(string dbPath)
         {
-            if (!File.Exists(mdbPath))
+            if (!File.Exists(dbPath))
             {
-                throw new FileNotFoundException("郵便番号データベースが見つかりません。", mdbPath);
+                throw new FileNotFoundException("郵便番号データベースが見つかりません。", dbPath);
             }
-            using (var form = new PostalSearchForm(mdbPath))
+            using (var form = new PostalSearchForm(dbPath))
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {

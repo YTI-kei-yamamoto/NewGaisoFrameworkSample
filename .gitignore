@@ -16,3 +16,7 @@
 /Ymd.Common.PostalCode/Ymd.Common.Postal/bin/x64
 /Ymd.Common.PostalCode/Ymd.Common.Postal/obj
 /Lib
+/Ymd.Common.PostalCode/TestPostalProject/bin/Debug/net8.0-windows
+/Ymd.Common.PostalCode/TestPostalProject/obj
+/Ymd.Common.PostalCode/Backup
+/Ymd.Common.PostalCode/TestPostalProject/bin/Release/net8.0-windows

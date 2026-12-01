@@ -1,25 +1,43 @@
 @startuml
 
+    namespace DatabaseLibrary {
+        class DatabaseEngine {
+            <<external>>
+            +CreateSqliteEngine(dbFilePath, password, readOnly, createIfNotExists) DatabaseEngine$
+            +EncloseIdentifier(name: string) string
+            +ExecuteRecordset(sql: string, args: Dictionary~string, object~) List~Dictionary~string, object~~
+            +Dispose() void
+        }
+    }
+
     namespace Ymd.Common.Postal {
         class PostalCodeDialog {
             <<static>>
-            +ShowDialog(mdbPath: string, includePrefecture: bool) string$
-            +ShowAddressDialog(mdbPath: string) PostalAddress$
+            +ShowDialog(dbPath: string, includePrefecture: bool) string$
+            +ShowAddressDialog(dbPath: string) PostalAddress$
         }
 
         class PostalSearchForm {
             <<internal>>
             -PostalDataAccess _dataAccess
             -AddressToZipTabControl _addressToZipTab
+            -PostalAddress _lastTab2Address
+            -string _lockedBaseAddress
+            -string _userSuffix
+            -bool _isUpdatingOutput
             -TabControl tabControlMain
             -DataGridView dgvCandidates
             -TextBox txtZipCode
-            -TextBox txtOutputTab1
+            -TextBox txtOutputGlobal
             +string SelectedOutputText
             +PostalAddress SelectedAddressData
-            +PostalSearchForm(mdbPath: string)
-            -txtZipCode_TextChanged(sender: object, e: EventArgs) void
-            -dgvCandidates_SelectionChanged(sender: object, e: EventArgs) void
+            +PostalSearchForm(dbPath: string)
+            #Dispose(disposing: bool) void
+            -SyncFromAddressToZipTab() void
+            -SetBaseAddress(newBaseAddress: string, initialSuffix: string, keepUserSuffix: bool, isEditable: bool) void
+            -TxtOutputGlobal_KeyDown(sender: object, e: KeyEventArgs) void
+            -TxtOutputGlobal_MouseUp(sender: object, e: MouseEventArgs) void
+            -TxtOutputGlobal_TextChanged(sender: object, e: EventArgs) void
             -btnOk_Click(sender: object, e: EventArgs) void
             -btnCancel_Click(sender: object, e: EventArgs) void
         }
@@ -31,11 +49,13 @@
             -string _selectedCity
             -PostalAddress _selectedAddress
             -List~AddressListItem~ _currentItems
-            -ListBox _lstAddress
-            -TextBox _txtOutput
+            -CustomListBox _lstAddress
+            -string _outputText
             +PostalAddress CurrentSelectedAddress
+            +bool IsPrefectureChecked
             +string OutputAddressText
             +event EventHandler AddressConfirmed
+            +event EventHandler OutputTextChanged
             ~AddressToZipTabControl(dataAccess: PostalDataAccess)
             -LoadPrefectureLevel() void
             -LoadCityLevel(prefecture: string) void
@@ -44,6 +64,16 @@
             -BindListItems(items: List~AddressListItem~, assignGroupHeaders: bool) void
             -ApplySelectedTown(address: PostalAddress) void
             -UpdateOutputText() void
+        }
+
+        class CustomListBox {
+            <<internal>>
+            -int _contentWidth
+            +int ContentWidth
+            +SetContentWidth(width: int) void
+            #OnHandleCreated(e: EventArgs) void
+            #OnSizeChanged(e: EventArgs) void
+            -ApplyHorizontalExtent() void
         }
 
         class HierarchyLevel {
@@ -55,12 +85,13 @@
 
         class PostalDataAccess {
             <<internal>>
-            -string _connectionString
-            +PostalDataAccess(mdbPath: string)
+            -DatabaseEngine _engine
+            +PostalDataAccess(dbPath: string)
             +SearchByPostalCode(postalCode: string, ignoreBranch: bool) List~PostalAddress~
             +GetPrefectures() List~AddressListItem~
             +GetCities(prefecture: string) List~AddressListItem~
             +GetTowns(prefecture: string, city: string, candidatesOnly: bool) List~AddressListItem~
+            +Dispose() void
         }
 
         class PostalAddress {
@@ -69,14 +100,21 @@
             +string PostalCode
             +string PrefectureKana
             +string CityKana
-            +string TownKana
+            +string OriginalTownKana
             +string Prefecture
             +string City
+            +string OriginalTown
+            +string UserEditedSuffix
+            +string UserEditedSuffixKana
             +string Town
+            +string TownKana
             +string FormattedPostalCode
             +string DisplayTown
-            +PostalAddress(jisCode, postalCode, prefectureKana, cityKana, townKana, prefecture, city, town)
+            +PostalAddress(jisCode, postalCode, prefectureKana, cityKana, originalTownKana, prefecture, city, originalTown, userEditedSuffix, userEditedSuffixKana)
+            +WithEditedSuffix(newSuffix: string, newSuffixKana: string) PostalAddress
             +GetOutputAddress(includePrefecture: bool) string
+            +GetAddressParts(includePrefecture: bool) ValueTuple~string, string~
+            +GetAddressPartsKana(includePrefecture: bool) ValueTuple~string, string~
         }
 
         class AddressListItem {
@@ -100,11 +138,11 @@
     namespace Ymd.Common.Postal.Tests {
         class PostalCodeDialogTests {
             <<TestClass>>
-            -string _testMdbPath
+            -string _testDbPath
             +Setup() void
             +KanaIndexHelper_GetHeaderHiragana_Test() void
             +KanaIndexHelper_GetRowKey_Test() void
-            +PostalAddress_GetOutputAddress_Test() void
+            +PostalAddress_GetOutputAddress_And_GetAddressParts_Test() void
             +DataAccess_SearchByPostalCode_Test() void
         }
     }
@@ -113,16 +151,18 @@
     PostalCodeDialog ..> PostalSearchForm : 生成・表示
     PostalCodeDialog ..> PostalAddress : 返却
 
-    PostalSearchForm *-- PostalDataAccess : 保持
+    PostalSearchForm *-- PostalDataAccess : 保持・破棄(Dispose)
     PostalSearchForm *-- AddressToZipTabControl : タブ2として内包
-    PostalSearchForm --> PostalAddress : 選択結果を保持
+    PostalSearchForm --> PostalAddress : 編集済みクローンを生成・保持
 
     AddressToZipTabControl --> PostalDataAccess : 階層データ取得
     AddressToZipTabControl *-- HierarchyLevel : 状態管理
+    AddressToZipTabControl *-- CustomListBox : 横スクロール制御リスト内包
     AddressToZipTabControl o-- AddressListItem : リスト項目保持
     AddressToZipTabControl --> PostalAddress : 選択町域を保持
     AddressToZipTabControl ..> KanaIndexHelper : 見出し・行キー判定
 
+    PostalDataAccess *-- DatabaseEngine : 保持・破棄(Dispose)
     PostalDataAccess ..> PostalAddress : 生成・返却
     PostalDataAccess ..> AddressListItem : 生成・返却
     PostalDataAccess ..> KanaIndexHelper : 行キー付与

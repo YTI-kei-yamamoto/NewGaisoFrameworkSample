@@ -14,7 +14,7 @@ namespace WinFormsApp1
         [STAThread]
         static void Main()
         {
-            // 起動しているEXEのフルパス（例: "C:\Program Files\...\icad.exe"）
+            // 起動しているEXEのフルパス（例: "C:\Program Files\...\～.exe"）
             string exeFullPath = Process.GetCurrentProcess().MainModule.FileName;
             string exeDir = Path.GetDirectoryName(exeFullPath);
 
@@ -24,8 +24,8 @@ namespace WinFormsApp1
             //string dllDir = Path.GetDirectoryName(dllFullPath);
 
             // 郵便番号辞書の場所
-            string mdbPath = Path.Combine(exeDir, "PostalData.mdb");
-            var addr = PostalCodeDialog.ShowAddressDialog(mdbPath);
+            string dbPath = Path.Combine(exeDir, "PostalData.db");
+            var addr = PostalCodeDialog.ShowAddressDialog(dbPath);
             if (addr != null)
             {
                 // マスタ由来の保護された住所（例: "東京都"、"港区"、"芝浦"）
@@ -41,19 +41,6 @@ namespace WinFormsApp1
                 MessageBox.Show(addrs);
             }
 
-            //++++++++++++++++++
-            //var addr2 = PostalCodeDialog.ShowDialog(_testMdbPath);
-            //if (addr2 != null)
-            //{
-            //    var addrs = $"{addr2}";
-            //    MessageBox.Show(addrs);
-            //}
-            //++++++++++++++++++
-
-            //// To customize application configuration such as set high DPI settings or default font,
-            //// see https://aka.ms/applicationconfiguration.
-            //ApplicationConfiguration.Initialize();
-            //Application.Run(new Form1());
         }
     }
 }

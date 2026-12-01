@@ -17,10 +17,10 @@ namespace Ymd.Common.Postal
         public string SelectedOutputText { get; private set; }
         public PostalAddress SelectedAddressData { get; private set; }
 
-        public PostalSearchForm(string mdbPath)
+        public PostalSearchForm(string dbPath)
         {
             InitializeComponent();
-            _dataAccess = new PostalDataAccess(mdbPath);
+            _dataAccess = new PostalDataAccess(dbPath);
             
             // Tab 1 setup (〒⇒住所)
             txtOutputGlobal.ReadOnly = true;
