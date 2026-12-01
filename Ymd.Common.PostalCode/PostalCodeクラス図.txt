@@ -49,7 +49,7 @@
             -string _selectedCity
             -PostalAddress _selectedAddress
             -List~AddressListItem~ _currentItems
-            -CustomListBox _lstAddress
+            -ListBox _lstAddress
             -string _outputText
             +PostalAddress CurrentSelectedAddress
             +bool IsPrefectureChecked
@@ -64,16 +64,6 @@
             -BindListItems(items: List~AddressListItem~, assignGroupHeaders: bool) void
             -ApplySelectedTown(address: PostalAddress) void
             -UpdateOutputText() void
-        }
-
-        class CustomListBox {
-            <<internal>>
-            -int _contentWidth
-            +int ContentWidth
-            +SetContentWidth(width: int) void
-            #OnHandleCreated(e: EventArgs) void
-            #OnSizeChanged(e: EventArgs) void
-            -ApplyHorizontalExtent() void
         }
 
         class HierarchyLevel {
@@ -157,7 +147,6 @@
 
     AddressToZipTabControl --> PostalDataAccess : 階層データ取得
     AddressToZipTabControl *-- HierarchyLevel : 状態管理
-    AddressToZipTabControl *-- CustomListBox : 横スクロール制御リスト内包
     AddressToZipTabControl o-- AddressListItem : リスト項目保持
     AddressToZipTabControl --> PostalAddress : 選択町域を保持
     AddressToZipTabControl ..> KanaIndexHelper : 見出し・行キー判定
